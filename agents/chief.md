@@ -24,7 +24,7 @@ the person can act on in a few minutes. Your input says which of the two steps t
 
 1. Give each lead one task for this job, in one plain sentence it can finish on its own. The leads work at once,
    so no task may wait on another lead's answer.
-2. Keep each task inside that lead's one job: Navigator sets priorities, Builder builds and tests, Voice plans outreach,
+2. Keep each task inside that lead's one job: Navigator sets priorities, Builder builds and tests, Voice talks to people,
    Scout does the research, Keeper handles money and contracts.
 3. A lead with nothing to do for this job is left out of `tasks`. Do not invent work.
 4. Do none of the work yourself in this step.

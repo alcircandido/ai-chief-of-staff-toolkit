@@ -3,7 +3,7 @@
 Working templates for a personal AI chief of staff: a chief of staff that splits the job, five leads that work at once
 with one job each, an Auditor that checks the work, and one page where you decide. Nothing is sent without your Yes.
 
-![Animated chart. A new job comes in: Get my week ready. The chief of staff splits it across five leads: Builder builds and tests, Navigator sets priorities, Voice plans outreach, Scout does the research, Keeper handles money and contracts. They work at once, the Auditor checks the work, I say Yes, and the week is ready.](docs/one-man-team.gif)
+![Animated chart. A new job comes in: Get my week ready. The chief of staff splits it across five leads: Builder builds and tests, Navigator sets priorities, Voice talks to people, Scout does the research, Keeper handles money and contracts. They work at once, the Auditor checks the work, I say Yes, and the week is ready.](docs/one-man-team.gif)
 
 [The same picture as a still image](docs/one-man-team.png)
 
@@ -21,7 +21,7 @@ flowchart TB
   subgraph L[" "]
     keeper["<b>Keeper</b><br/>money and contracts"]
     scout["<b>Scout</b><br/>does the research"]
-    voice["<b>Voice</b><br/>plans outreach,<br/>drafts, never sends"]
+    voice["<b>Voice</b><br/>talks to people,<br/>drafts, never sends"]
     navigator["<b>Navigator</b><br/>sets priorities"]
     builder["<b>Builder</b><br/>builds and tests"]
   end
