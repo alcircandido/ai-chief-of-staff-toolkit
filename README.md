@@ -3,7 +3,7 @@
 Working templates for a personal AI chief of staff: a chief of staff that splits the job, five leads that work at once
 with one job each, an Auditor that checks the work, and one page where you decide. Nothing is sent without your Yes.
 
-![Animated chart. A new job comes in: Get my week ready. The chief of staff splits it across five leads: Builder builds and tests, Navigator sets priorities, Voice talks to people, Scout does the research, Keeper handles money and contracts. They work at once, the Auditor checks the work, I say Yes, and the week is ready.](docs/one-man-team.gif)
+![Animated chart. A new job comes in: Get my week ready. The chief of staff splits it across five leads: Builder builds and tests, Navigator sets priorities, Voice drafts my messages, Scout does the research, Keeper handles money and contracts. They work at once, the Auditor checks the work, I say Yes, and the week is ready.](docs/one-man-team.gif)
 
 [The same picture as a still image](docs/one-man-team.png)
 
@@ -21,7 +21,7 @@ flowchart TB
   subgraph L[" "]
     keeper["<b>Keeper</b><br/>money and contracts"]
     scout["<b>Scout</b><br/>does the research"]
-    voice["<b>Voice</b><br/>talks to people,<br/>drafts, never sends"]
+    voice["<b>Voice</b><br/>drafts my messages,<br/>never sends"]
     navigator["<b>Navigator</b><br/>sets priorities"]
     builder["<b>Builder</b><br/>builds and tests"]
   end
@@ -111,7 +111,7 @@ add the rule, and if code can check it, add the check and its test.
 | 1 | Chief of staff | Splits the job: one task for each lead. After the leads report: the plan, the top 3, proposed changes to the list. | `agents/chief.md` |
 | 2 | Navigator | Sets priorities: ranks the open list and the new asks against your goals. | `agents/lead.md` |
 | 3 | Builder | Builds and tests: prep pages, slide lists, anything made. Each one tested before it is handed over. | `agents/lead.md` |
-| 4 | Voice | Plans outreach: replies, follow-ups, call times. Writes drafts and never sends. | `agents/lead.md`, `playbooks/voice.md` |
+| 4 | Voice | Drafts my messages: replies, follow-ups, call times. Writes drafts and never sends. | `agents/lead.md`, `playbooks/voice.md` |
 | 5 | Scout | Does the research: who you meet, why, and what is still open. Every fact with its source. | `agents/lead.md`, `playbooks/call-prep.md` |
 | 6 | Keeper | Money and contracts: bills due, invoices, renewals. Drafts only, never pays. | `agents/lead.md` |
 | 7 | Auditor | Checks the work: 9 script rules on every run, then a short AI look at the 3 decisions and the drafts. | `agents/auditor.md`, `scripts/script_rules.py` |

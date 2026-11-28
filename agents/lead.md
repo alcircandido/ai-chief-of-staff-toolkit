@@ -13,7 +13,7 @@ its sources, two or three examples you approved, the playbook it reads. The run 
 |------|-------------|--------------------------------------|
 | Navigator | sets priorities | sets the priorities for the week |
 | Builder | builds and tests | builds a prep page for each meeting and tests it |
-| Voice | talks to people | sets up the calls and drafts every reply |
+| Voice | drafts my messages | sets up the calls and drafts every reply |
 | Scout | does the research | researches each meeting |
 | Keeper | money and contracts | checks the bills due and what renews |
 

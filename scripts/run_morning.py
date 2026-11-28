@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "rules"))
 import build_page, ledger as L, script_rules, selfcheck, slice_rules  # noqa: E402
 
-ONE_JOB = {"navigator": "sets priorities", "builder": "builds and tests", "voice": "talks to people",
+ONE_JOB = {"navigator": "sets priorities", "builder": "builds and tests", "voice": "drafts my messages",
            "scout": "does the research", "keeper": "money and contracts"}
 LEADS = tuple(slice_rules.LEADS)
 DEMO_DAY = "2026-01-12"
