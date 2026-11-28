@@ -150,7 +150,7 @@ def verify(rows, day, stale_days=3):
 
 
 def apply_answers(rows, answers, day, rest_days=7):
-    """Your taps, written by a script. Yes hands the row to the worker; Not now puts it to sleep. Returns the ids it did not know."""
+    """Your taps, written by a script. Yes hands the row to the hourly run; Not now puts it to sleep. Returns the ids it did not know."""
     unknown = []
     for a in answers:
         try:

@@ -1,0 +1,10 @@
+{
+ "job": "Get my week ready",
+ "tasks": {
+  "navigator": "Set the priorities for the week: rank the open list and the new asks against the goals.",
+  "builder": "Build a prep page for each meeting this week, and test each one against its calendar entry.",
+  "voice": "Set up the calls: answer who asked to talk, offer only free times, and draft every reply.",
+  "scout": "Research each meeting this week: who is coming, why, and what is still open.",
+  "keeper": "Check the bills due and the contracts that renew, this week and next."
+ }
+}

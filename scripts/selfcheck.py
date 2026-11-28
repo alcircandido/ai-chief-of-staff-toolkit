@@ -7,7 +7,7 @@ It runs last in every run. Each check returns faults. For every fault, in this o
   3. when even the list cannot be written, one plain line is printed for you.
 A failure that only sits in a log is not allowed: every fault ends as a fix, a row or a line.
 
-  python3 scripts/selfcheck.py out/2026-01-12 --day 2026-01-12
+  python3 scripts/selfcheck.py out/2026-01-12 --day 2026-01-12 --leads navigator,builder,voice,scout,keeper
 
 Add a check: a function that takes the run and returns Fault objects, added to CHECKS. Tests: python3 -m unittest discover tests
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger as L  # noqa: E402
 import build_page, script_rules  # noqa: E402
 
-STEPS = ("reads.json", "chief.json", "checked.json", "page.html")
+STEPS = ("reads.json", "split.json", "chief.json", "auditor.json", "checked.json", "page.html")
 
 
 @dataclass
@@ -35,7 +35,7 @@ class Run:
     folder: Path
     day: str
     rows: list
-    desks: tuple = ()
+    leads: tuple = ()
 
 
 def read_json(p):
@@ -56,7 +56,7 @@ def rebuild_page(run):
 def check_steps(run):
     """Every step left its file, and the file can be read."""
     out = []
-    for name in STEPS + tuple(f"reports/{d}.json" for d in run.desks):
+    for name in STEPS + tuple(f"reports/{d}.json" for d in run.leads):
         p = run.folder / name
         if not p.exists() or p.stat().st_size == 0:
             fix = (lambda: rebuild_page(run)) if name == "page.html" else None
@@ -67,12 +67,12 @@ def check_steps(run):
 
 
 def check_reads(run):
-    """A desk that read nothing reports nothing: silence must not pass for 'all clear'."""
+    """A lead that read nothing reports nothing: silence must not pass for 'all clear'."""
     out = []
-    for d in run.desks:
+    for d in run.leads:
         rep = read_json(run.folder / f"reports/{d}.json") or {}
         if rep and sum((rep.get("read") or {}).values()) == 0:
-            out.append(Fault(f"empty-read:{d}", f"The {d} desk read 0 items on {run.day}: its sources may be down."))
+            out.append(Fault(f"empty-read:{d}", f"{d.capitalize()} read 0 items on {run.day}: its sources may be down."))
     return out
 
 
@@ -138,9 +138,9 @@ def run_checks(run, checks=CHECKS, save=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="The run checks itself.")
-    ap.add_argument("folder"); ap.add_argument("--day", default=L.today()); ap.add_argument("--desks", default="")
+    ap.add_argument("folder"); ap.add_argument("--day", default=L.today()); ap.add_argument("--leads", default="")
     args = ap.parse_args(argv)
-    run = Run(Path(args.folder), args.day, L.load(), tuple(x for x in args.desks.split(",") if x))
+    run = Run(Path(args.folder), args.day, L.load(), tuple(x for x in args.leads.split(",") if x))
     s = run_checks(run, save=lambda rows: L.save(rows, event={"day": args.day, "cmd": "selfcheck"}))
     print(f"self-check: {s['checks']} checks, {s['faults']} fault(s): {s['fixed']} fixed by script, {s['filed']} filed as a row")
     for x in s["lines"]:

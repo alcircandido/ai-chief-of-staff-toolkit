@@ -1,0 +1,12 @@
+{
+ "lead": "builder",
+ "task": "Build a prep page for each meeting this week, and test each one against its calendar entry.",
+ "read": {"calendar": 4, "list": 7},
+ "new": [
+  {"text": "Three prep pages are built, one for each meeting this week. Each passed its test: the day, the time and who is coming match the calendar entry.", "source": "calendar", "date": "2026-01-12"},
+  {"text": "The prep page for the call with the new contact waits until a time is picked.", "source": "the list, row call-time", "date": "2026-01-12"}
+ ],
+ "needs_you": [],
+ "done": [],
+ "could_not_read": []
+}

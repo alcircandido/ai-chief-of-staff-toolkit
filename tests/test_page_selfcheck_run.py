@@ -1,4 +1,4 @@
-import json, sys, tempfile, unittest
+import json, os, shlex, shutil, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,10 +56,10 @@ class SelfCheckTest(unittest.TestCase):
     def folder(self, d, r, page=True):
         f = Path(d) / DAY
         (f / "reports").mkdir(parents=True)
-        for name in ("reads.json", "chief.json"):
+        for name in ("reads.json", "split.json", "chief.json", "auditor.json"):
             (f / name).write_text("{}")
         (f / "checked.json").write_text(json.dumps({"proposal": {"decisions": []}}))
-        (f / "reports/mail.json").write_text(json.dumps({"read": {"mail": 3}}))
+        (f / "reports/voice.json").write_text(json.dumps({"read": {"mail": 3}}))
         if page:
             (f / "page.html").write_text(build_page.build(r, {}, DAY))
         return f
@@ -67,14 +67,14 @@ class SelfCheckTest(unittest.TestCase):
     def test_a_clean_run_has_no_faults(self):
         with tempfile.TemporaryDirectory() as d:
             r = rows()
-            s = C.run_checks(C.Run(self.folder(d, r), DAY, r, ("mail",)))
+            s = C.run_checks(C.Run(self.folder(d, r), DAY, r, ("voice",)))
             self.assertEqual((s["faults"], s["lines"]), (0, []))
 
     def test_a_missing_page_is_fixed_by_script(self):
         with tempfile.TemporaryDirectory() as d:
             r = rows()
             f = self.folder(d, r, page=False)
-            s = C.run_checks(C.Run(f, DAY, r, ("mail",)))
+            s = C.run_checks(C.Run(f, DAY, r, ("voice",)))
             self.assertEqual((s["faults"], s["fixed"], s["filed"]), (1, 1, 0))
             self.assertEqual(S.page_test((f / "page.html").read_text(), r, DAY), [])
 
@@ -83,18 +83,18 @@ class SelfCheckTest(unittest.TestCase):
             r = rows()
             f = self.folder(d, r)
             (f / "page.html").write_text((f / "page.html").read_text().replace('data-id="sooner-date"', ""))
-            s = C.run_checks(C.Run(f, DAY, r, ("mail",)))
+            s = C.run_checks(C.Run(f, DAY, r, ("voice",)))
             self.assertEqual((s["faults"], s["fixed"]), (1, 1))
 
     def test_a_fault_no_script_can_fix_becomes_one_row_once(self):
         with tempfile.TemporaryDirectory() as d:
             r = rows()
             f = self.folder(d, r)
-            (f / "reports/mail.json").write_text(json.dumps({"read": {"mail": 0}}))
+            (f / "reports/voice.json").write_text(json.dumps({"read": {"mail": 0}}))
             (f / "run.log").write_text("step 3\nTraceback (most recent call last):\n")
             saved = []
-            first = C.run_checks(C.Run(f, DAY, r, ("mail",)), save=saved.append)
-            again = C.run_checks(C.Run(f, DAY, r, ("mail",)), save=saved.append)
+            first = C.run_checks(C.Run(f, DAY, r, ("voice",)), save=saved.append)
+            again = C.run_checks(C.Run(f, DAY, r, ("voice",)), save=saved.append)
             self.assertEqual((first["faults"], first["filed"], again["filed"]), (2, 2, 0))
             self.assertEqual(len(saved), 1)
             filed = [x for x in r if x["id"].startswith("fault-")]
@@ -111,41 +111,42 @@ class SelfCheckTest(unittest.TestCase):
             def broken(_):
                 raise OSError("disk full")
 
-            s = C.run_checks(C.Run(f, DAY, r, ("mail",)), save=broken)
+            s = C.run_checks(C.Run(f, DAY, r, ("voice",)), save=broken)
             self.assertEqual((s["filed"], len(s["lines"])), (0, 1))
 
     def test_a_problem_on_the_list_is_said_not_filed(self):
         with tempfile.TemporaryDirectory() as d:
             r = rows()
             L.add(r, "Past its date", needs="Pay it", due="2026-01-02", day="2026-01-01")
-            s = C.run_checks(C.Run(self.folder(d, r), DAY, r, ("mail",)))
+            s = C.run_checks(C.Run(self.folder(d, r), DAY, r, ("voice",)))
             self.assertEqual((s["filed"], s["lines"]), (0, ["List row past-its-date: past due since 2026-01-02."]))
 
 
 class RulesFileTest(unittest.TestCase):
-    TEXT = "# title\n- [chief] before any section: ignored\n## Safety\n- [all] Never send.\n- [mail] Drafts only.\n" \
-           "- [chief, check] Short lines.\n## Newer\n- Not tagged yet.\n"
+    TEXT = "# title\n- [chief] before any section: ignored\n## Safety\n- [all] Never send.\n- [voice] Drafts only.\n" \
+           "- [chief, auditor] Short lines.\n## Newer\n- Not tagged yet.\n"
 
     def test_each_agent_gets_only_its_slice(self):
-        chief, mail = R.slice_for(self.TEXT, "chief"), R.slice_for(self.TEXT, "mail")
+        chief, voice = R.slice_for(self.TEXT, "chief"), R.slice_for(self.TEXT, "voice")
         self.assertIn("- Never send.", chief)
         self.assertIn("- Short lines.", chief)
         self.assertNotIn("Drafts only", chief)
-        self.assertIn("- Drafts only.", mail)
-        self.assertNotIn("Short lines", mail)
+        self.assertIn("- Drafts only.", voice)
+        self.assertNotIn("Short lines", voice)
         self.assertNotIn("before any section", chief)
 
     def test_an_untagged_rule_reaches_every_agent(self):
-        for agent in R.AGENTS:
+        for agent in R.TAGS:
             self.assertIn("- Not tagged yet. (not sorted yet: applies to every agent)", R.slice_for(self.TEXT, agent))
 
     def test_a_misspelled_tag_is_caught(self):
-        self.assertEqual(R.unknown_tags("## A\n- [cheif, mail] x\n"), ["cheif"])
+        self.assertEqual(R.unknown_tags("## A\n- [cheif, voice] x\n"), ["cheif"])
+        self.assertEqual(R.unknown_tags("## A\n- [desk, hourly] x\n"), ["desk"])  # the old team names are gone
 
     def test_the_rules_file_in_this_kit_is_sound(self):
         text = (ROOT / "rules/RULES.md").read_text()
         self.assertEqual(R.unknown_tags(text), [])
-        for agent in R.AGENTS:
+        for agent in R.TAGS:
             self.assertGreaterEqual(R.slice_for(text, agent).count("\n- "), 5)
 
 
@@ -157,12 +158,58 @@ class DemoRunTest(unittest.TestCase):
             page = res["page"].read_text()
             self.assertEqual(sorted({f["rule"] for f in res["findings"]}), [1, 2, 3, 4, 6, 7, 8])
             self.assertEqual(page.count('<div class="card"'), 3)
-            self.assertIn("Say yes to the field trip on Thu Jan 22?", page)
+            self.assertIn("Say yes to the panel on Thu Jan 22?", page)
+            self.assertIn("The job: Get my week ready.", page)
+            self.assertIn("Builder marks the outline final", page)
+            self.assertIn("Times offered: Thu Jan 15 at 12:30</p>", page)  # the time that was not free is gone
+            self.assertEqual(sorted(p.name for p in (res["folder"] / "reports").iterdir()),
+                             ["builder.json", "keeper.json", "navigator.json", "scout.json", "voice.json"])
+            self.assertEqual(res["held"], [])
             self.assertEqual(res["missing"], [])
             self.assertEqual((res["selfcheck"]["faults"], res["selfcheck"]["lines"]), (0, []))
-            self.assertEqual(len(lines), 7 + len(res["findings"]))
+            self.assertEqual(len(lines), 9 + len(res["findings"]))
             again = run_morning.run(DAY, d, demo=True, ledger_path=Path(d) / "ledger.json", log=lines.append)
             self.assertEqual(again["page"].read_text(), page)  # the same input gives the same page
+
+
+class TeamTest(unittest.TestCase):
+    def test_only_the_leads_with_a_task_are_started(self):
+        split = {"tasks": {"voice": "Set up the calls", "scout": " ", "keeper": "Check the bills", "ghost": "x"}}
+        self.assertEqual(run_morning.active_leads(split), ["voice", "keeper"])
+        self.assertEqual(run_morning.active_leads(split, ("keeper",)), ["keeper"])
+        self.assertEqual(run_morning.active_leads({}), [])
+
+    def test_the_auditor_holds_and_a_script_applies_it(self):
+        p = {"decisions": [{"id": "a"}, {"id": "b"}]}
+        held = run_morning.apply_auditor(p, {"hold": [{"id": "b", "why": "the date does not match the report"}, {"why": "no id"}]})
+        self.assertEqual((held, p["decisions"]), ([("b", "the date does not match the report")], [{"id": "a"}]))
+
+    def test_a_run_with_an_agent_command(self):
+        """Without --demo: the chief splits, only the chosen leads run, the Auditor holds one decision, and its row stays on the page."""
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / DAY).mkdir()
+            reads = json.loads((ROOT / "examples/reads.json").read_text())
+            reads["busy"] = json.loads((ROOT / "examples/busy.json").read_text())
+            (Path(d) / DAY / "reads.json").write_text(json.dumps(reads))
+            (Path(d) / "2026-01-09/reports").mkdir(parents=True)
+            (Path(d) / "2026-01-09/reports/voice.json").write_text(json.dumps({"lead": "voice", "new": []}))
+            shutil.copy(ROOT / "examples/ledger.json", Path(d) / "ledger.json")
+            os.environ["AGENT_CMD"] = f"{shlex.quote(sys.executable)} {shlex.quote(str(ROOT / 'tests/fake_agent.py'))}"
+            try:
+                res = run_morning.run(DAY, d, ledger_path=Path(d) / "ledger.json", log=lambda _: None,
+                                      job="Get my week ready", leads=("voice", "keeper"))
+            finally:
+                del os.environ["AGENT_CMD"]
+            reports = {p.stem: json.loads(p.read_text()) for p in (res["folder"] / "reports").iterdir()}
+            self.assertEqual(sorted(reports), ["keeper", "voice"])
+            self.assertTrue(all(r["prompt_ok"] for r in reports.values()))
+            self.assertEqual((reports["voice"]["saw_yesterday"], reports["keeper"]["saw_yesterday"]), (True, False))
+            self.assertEqual([i for i, _ in res["held"]], ["call-time"])
+            page = res["page"].read_text()
+            self.assertNotIn('<div class="card" data-id="call-time"', page)
+            self.assertIn('data-id="call-time"', page)
+            self.assertEqual((page.count('<div class="card"'), res["missing"]), (3, []))
+            self.assertEqual((res["selfcheck"]["faults"], res["selfcheck"]["lines"]), (0, []))
 
 
 if __name__ == "__main__":

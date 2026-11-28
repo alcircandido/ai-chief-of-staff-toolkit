@@ -31,6 +31,12 @@ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b
 document.getElementById('answers').value=JSON.stringify(Object.entries(picks).map(([id,answer])=>({id,answer})),null,1)})"""
 
 
+def when(start):
+    """An offered time as people read it, with the weekday computed here: 2026-01-15T12:30 becomes Thu Jan 15 at 12:30."""
+    t = datetime.datetime.fromisoformat(start)
+    return f"{t.strftime('%a %b')} {t.day} at {t.strftime('%H:%M')}"
+
+
 def line(row, day):
     bits = [E(row["title"])]
     if row.get("due"):
@@ -54,7 +60,9 @@ def build(rows, proposal, day, friday=None):
     out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
            f"<title>Your page, {day}</title><style>{CSS}</style></head><body>",
            f"<h1>{E(proposal.get('headline') or 'Your page')}</h1>",
-           f"<p class='sub'>{date.strftime('%a %b')} {date.day}, {date.year}. {len(top)} decision(s), {len(mine)} open item(s) that need you.</p>"]
+           f"<p class='sub'>{date.strftime('%a %b')} {date.day}, {date.year}."
+           + (f" The job: {E(proposal['job'])}." if proposal.get("job") else "")
+           + f" {len(top)} decision(s), {len(mine)} open item(s) that need you.</p>"]
     if top:
         out.append("<h2>Decide</h2>")
     for d in top:
@@ -62,6 +70,7 @@ def build(rows, proposal, day, friday=None):
         row = by_id[d["id"]]
         out.append(f'<div class="card" data-id="{E(d["id"])}"><b>{E(d.get("question") or row["title"])}</b>'
                    + (f'<p>Suggested: {E(d["suggestion"])}</p>' if d.get("suggestion") else "")
+                   + (f'<p class="note">Times offered: {", ".join(when(t) for t in d["offers"])}</p>' if d.get("offers") else "")
                    + (f'<p class="note">Yes starts: {E(d["yes_starts"])}</p>' if d.get("yes_starts") else "")
                    + f'<p class="note">{L.TIER_NAMES[L.tier(row)]}' + (f' · due {row["due"]}' if row.get("due") else "") + "</p>"
                    + '<button data-answer="yes">Yes</button><button data-answer="not_now">Not now</button></div>')
@@ -74,7 +83,7 @@ def build(rows, proposal, day, friday=None):
             out.append(f"<details><summary>{n}. {L.TIER_NAMES[t]}: {len(part)} item(s), listed in full on Friday</summary>{items}</details>")
         else:
             out.append(f"<h2>{n}. {L.TIER_NAMES[t]}</h2>{items}")
-    for name, key in (("Heads-up", "heads_up"), ("The plan for today", "plan")):
+    for name, key in (("Heads-up", "heads_up"), ("The plan", "plan")):
         if proposal.get(key):
             out.append(f"<h2>{name}</h2><ul>" + "".join(f"<li>{E(x)}</li>" for x in proposal[key]) + "</ul>")
     if friday and proposal.get("ideas"):

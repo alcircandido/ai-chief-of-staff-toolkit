@@ -1,0 +1,14 @@
+{
+ "lead": "keeper",
+ "task": "Check the bills due and the contracts that renew, this week and next.",
+ "read": {"bills": 2, "mail": 4},
+ "new": [
+  {"text": "The insurance bill is due Jan 16 and is not paid yet.", "source": "bills, and mail thread t-118", "date": "2026-01-08"},
+  {"text": "You said Yes to the January invoice on Jan 11. Its draft is being prepared, due Jan 15.", "source": "the list, row invoice-january", "date": "2026-01-12"}
+ ],
+ "needs_you": [
+  {"title": "Pay the insurance bill", "step": "Approve the payment in your bank app", "due": "2026-01-16", "goal": "money", "suggestion": "Pay it by Jan 15, a day early.", "source": "mail thread t-118", "thread": "t-118"}
+ ],
+ "done": [],
+ "could_not_read": []
+}

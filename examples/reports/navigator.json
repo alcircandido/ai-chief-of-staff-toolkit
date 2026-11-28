@@ -1,0 +1,13 @@
+{
+ "lead": "navigator",
+ "task": "Set the priorities for the week: rank the open list and the new asks against the goals.",
+ "read": {"list": 7, "goals": 5},
+ "new": [
+  {"text": "The outline for the March talk blocks the speaking goal. It goes first this week.", "source": "the list, row talk-outline", "date": "2026-01-12"},
+  {"text": "Two items fall due this week: the call time on Jan 14 and the insurance bill on Jan 16.", "source": "the list", "date": "2026-01-12"},
+  {"text": "The panel invite has a reply date of Jan 20. It serves the speaking goal, after the outline.", "source": "mail thread t-311", "date": "2026-01-11"}
+ ],
+ "needs_you": [],
+ "done": [],
+ "could_not_read": []
+}

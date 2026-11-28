@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The script rules: plain code that runs on every run, before anything reaches you. No AI here.
+"""The script rules: the first part of the Auditor. Plain code that runs on every run, before anything reaches you. No AI here.
 
 Each rule started as a mistake an agent made more than once. A mistake a script can catch is caught by a script: it costs
-nothing, it runs every time and it has a test. The AI look that follows is kept for what needs judgment (does this decision
-make sense, is this draft right).
+nothing, it runs every time and it has a test. The Auditor's short AI look that follows (agents/auditor.md) is kept for
+what needs judgment: does this decision make sense, is this draft right.
 
   1. An item you answered never becomes a decision again.
   2. An ask with no answer after 3 mornings rests until Friday, unless its date falls before then.

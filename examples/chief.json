@@ -1,25 +1,26 @@
 {
- "headline": "Three decisions today: the talk outline, the field trip, a call time",
- "read": {"family": 14, "network": 9, "mail": 31},
+ "headline": "Your week: three decisions, one bill due, three meetings prepped",
+ "read": {"navigator": 12, "builder": 11, "voice": 10, "scout": 8, "keeper": 6},
  "decisions": [
-  {"id": "talk-outline", "question": "Approve the outline for the March talk?", "suggestion": "Yes. It covers the three points in the organizer's brief.", "yes_starts": "The worker marks the outline final and drafts the slide list for your review.", "goal": "speaking", "blocks": true},
-  {"id": "new", "title": "Answer the school about the field trip", "question": "Say yes to the field trip on Fri Jan 22?", "suggestion": "Yes. Nothing else is on the family calendar that day.", "yes_starts": "The worker prepares the reply to the school as a draft. You press Send.", "goal": "family", "due": "2026-01-20", "thread": "t-311"},
-  {"id": "call-time", "question": "Offer these times for the call with the new contact?", "suggestion": "Yes, both.", "yes_starts": "The worker drafts the reply with the times. You press Send.", "goal": "network", "offers": ["2026-01-14T10:00", "2026-01-15T12:30"]},
-  {"id": "invoice-january", "question": "Send the January invoice?", "suggestion": "Yes.", "yes_starts": "The worker prepares the draft.", "goal": "money"},
-  {"id": "gym-plan", "question": "Renew the gym plan?", "suggestion": "Cancel. No visit is on the calendar since November.", "yes_starts": "The worker drafts the cancel note.", "goal": "health"},
-  {"id": "tax-folder", "question": "Start the tax folder now?", "suggestion": "Yes.", "yes_starts": "The worker lists the papers to collect.", "goal": "money"}
+  {"id": "talk-outline", "question": "Approve the outline for the March talk?", "suggestion": "Yes. It covers the three points in the organizer's brief.", "yes_starts": "Builder marks the outline final and drafts the slide list for your review.", "goal": "speaking", "blocks": true},
+  {"id": "new", "title": "Answer the panel invite", "question": "Say yes to the panel on Fri Jan 22?", "suggestion": "Yes. The evening of Jan 22 is free on your calendar.", "yes_starts": "Voice drafts the yes to the organizer. You press Send.", "goal": "speaking", "due": "2026-01-20", "thread": "t-311"},
+  {"id": "call-time", "question": "Offer these times for the call with the new contact?", "suggestion": "Yes.", "yes_starts": "Voice drafts the reply with the times. You press Send.", "goal": "network", "offers": ["2026-01-14T10:00", "2026-01-15T12:30"]},
+  {"id": "invoice-january", "question": "Send the January invoice?", "suggestion": "Yes.", "yes_starts": "Keeper prepares the draft.", "goal": "money"},
+  {"id": "gym-plan", "question": "Renew the gym plan?", "suggestion": "Cancel. No visit is on the calendar since November.", "yes_starts": "Keeper drafts the cancel note.", "goal": "health"},
+  {"id": "tax-folder", "question": "Start the tax folder now?", "suggestion": "Yes.", "yes_starts": "Keeper lists the papers to collect.", "goal": "money"}
  ],
  "plan": [
-  "Before 9:00: the three decisions on this page",
-  "10:30 to 11:00: sign the dentist form, due Fri Jan 16",
-  "After lunch: read the two reply drafts and press Send on the ones you agree with"
+  "Mon Jan 12: the three decisions on this page, then pay the insurance bill, due Fri Jan 16",
+  "Tue Jan 13: read the prep page before the planning meeting at 14:00",
+  "Thu Jan 15: read the prep pages before the team review at 11:00 and the call at 15:00",
+  "By Fri Jan 16: read the two reply drafts and press Send on the ones you agree with"
  ],
  "heads_up": [
-  "The school closes early on Jan 19.",
+  "Jan 19 is a holiday: nothing is booked that day.",
   "Two reply drafts wait in your drafts folder."
  ],
  "ledger_ops": [
-  {"op": "add", "title": "Sign the dentist form", "owner": "you", "needs": "Sign the form and send it back", "goal": "family", "due": "2026-01-16", "thread": "t-118"},
+  {"op": "add", "title": "Pay the insurance bill", "owner": "you", "needs": "Approve the payment in your bank app", "goal": "money", "due": "2026-01-16", "thread": "t-118"},
   {"op": "add", "title": "Book the car service", "owner": "you", "needs": "Pick a day in the last week of January", "goal": "no goal", "due": "2026-01-30"},
   {"op": "done", "id": "old-row-99", "note": "the reports show it as finished"}
  ],

@@ -1,0 +1,16 @@
+{
+ "lead": "voice",
+ "task": "Set up the calls: answer who asked to talk, offer only free times, and draft every reply.",
+ "read": {"mail": 4, "calendar": 4, "drafts": 2},
+ "new": [
+  {"text": "A new contact agreed to a short call and asked for times.", "source": "mail thread t-204", "date": "2026-01-10"},
+  {"text": "A meetup organizer asks you to join a panel on Jan 22, with a reply by Jan 20.", "source": "mail thread t-311", "date": "2026-01-11"},
+  {"text": "Two reply drafts are ready in the drafts folder: one to the venue, one to last week's host.", "source": "drafts folder", "date": "2026-01-12"}
+ ],
+ "needs_you": [
+  {"title": "Pick a time for the call with a new contact", "step": "Pick one of the times offered", "due": "2026-01-14", "goal": "network", "suggestion": "Offer Jan 14 at 10:00 and Jan 15 at 12:30.", "source": "mail thread t-204", "thread": "t-204"},
+  {"title": "Answer the panel invite", "step": "Say yes or no to the panel", "due": "2026-01-20", "goal": "speaking", "suggestion": "Yes. The evening of Jan 22 is free on your calendar.", "source": "mail thread t-311", "thread": "t-311"}
+ ],
+ "done": [],
+ "could_not_read": []
+}

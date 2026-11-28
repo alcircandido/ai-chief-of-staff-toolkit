@@ -2,12 +2,14 @@
 """One rules file, each agent handed only its slice. No AI here.
 
 rules/RULES.md holds every rule. A rule line starts with the agents it applies to in square brackets:
-  - [chief, mail] Offer a time only after a script cleared it.
+  - [chief, voice] Offer a time only after a script cleared it.
   - [all] Never send anything.
   - A line with no tag goes to every agent until someone sorts it.
 
-  python3 rules/slice_rules.py            writes rules/slices/<agent>.md for every agent and prints one line
+  python3 rules/slice_rules.py            writes rules/slices/<name>.md for every agent and for the hourly run, and prints one line
   python3 rules/slice_rules.py chief      prints the chief's slice
+
+The hourly run is a script, not an agent; its rules are tagged `hourly` and it gets a slice the same way.
 
 Run it at the start of every run, so each agent reads today's rules. Tests: python3 -m unittest discover tests
 """
@@ -15,7 +17,9 @@ import re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-AGENTS = ("family", "network", "mail", "chief", "check", "worker", "calendar")
+LEADS = ("navigator", "builder", "voice", "scout", "keeper")
+AGENTS = ("chief",) + LEADS + ("auditor",)
+TAGS = AGENTS + ("hourly",)  # every name a rule may be tagged with
 RULE = re.compile(r"^- (?:\[([^\]]*)\]\s*)?(.+)$")
 
 
@@ -34,7 +38,7 @@ def parse(text):
     return out
 
 
-def unknown_tags(text, agents=AGENTS):
+def unknown_tags(text, agents=TAGS):
     """Tags that name no agent: a misspelled tag would silently hide a rule from the agent it was meant for."""
     return sorted({t for _, tags, _ in parse(text) for t in (tags or ()) if t != "all" and t not in agents})
 
@@ -58,18 +62,18 @@ def main(argv=None):
     text = (HERE / "RULES.md").read_text()
     bad = unknown_tags(text)
     if bad:
-        print("unknown tag(s) in RULES.md: " + ", ".join(bad) + ". Fix the tag or add the agent to AGENTS.")
+        print("unknown tag(s) in RULES.md: " + ", ".join(bad) + ". Fix the tag or add the name to TAGS.")
         return 1
     if argv:
-        if argv[0] not in AGENTS:
-            print(f"no agent '{argv[0]}'. Agents: {', '.join(AGENTS)}")
+        if argv[0] not in TAGS:
+            print(f"no agent '{argv[0]}'. Names: {', '.join(TAGS)}")
             return 1
         print(slice_for(text, argv[0]), end="")
         return 0
     out = HERE / "slices"
     out.mkdir(exist_ok=True)
     counts = []
-    for a in AGENTS:
+    for a in TAGS:
         s = slice_for(text, a)
         (out / f"{a}.md").write_text(s)
         counts.append(f"{a} {sum(1 for x in s.splitlines() if x.startswith('- '))}")
