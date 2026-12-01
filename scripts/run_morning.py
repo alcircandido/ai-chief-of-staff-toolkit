@@ -16,8 +16,10 @@
   python3 scripts/run_morning.py --leads voice  start only the leads you name
 
 The agent command is "agent" in my/team.json, or AGENT_CMD when it is set: any command that reads a prompt on standard
-input and prints the answer (JSON) on standard output, for example "claude -p", "codex exec --skip-git-repo-check -"
-or "gemini". Each agent starts in an empty folder, so it sees only its prompt and not the setup notes in this kit.
+input and prints the answer (JSON) on standard output, for example "claude -p", "codex exec --skip-git-repo-check -",
+"gemini", or for tools that take the prompt as an argument, "sh -c 'agy -p \"$(cat)\"'" (Antigravity) and
+"sh -c 'muse exec \"$(cat)\"'" (Muse Code). Each agent starts in an empty folder, so it sees only its prompt and not
+the setup notes in this kit.
 """
 import argparse, datetime, json, os, shlex, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +39,11 @@ def agent_command(team):
     if not cmd:
         raise SystemExit("No agent command yet. Run the setup (open this folder in your AI agent and say: set me up), "
                          "or use --demo to see the run on the sample files.")
+    parts = shlex.split(cmd)
+    if not parts or not shutil.which(parts[0]):
+        raise SystemExit(f"The agent command '{parts[0] if parts else cmd}' is not installed in your terminal. A desktop app "
+                         "does not add it: install your tool's terminal command from its own site (AGENTS.md lists them), "
+                         "sign in to it once, then run this again.")
     return cmd
 
 

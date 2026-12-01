@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start in 5 steps</title>
+<style>
+  :root { --navy: #141A2E; --gold: #E0A11C; --green: #2F9E44; --ink: #1d2233; --muted: #5b6275; --line: #e4e6ec; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; width: 1200px; }
+  header { background: var(--navy); color: #fff; padding: 56px 72px 48px; }
+  header .kicker { color: var(--gold); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 18px; }
+  header h1 { font-size: 54px; line-height: 1.1; margin-top: 14px; font-weight: 800; }
+  header p { font-size: 24px; line-height: 1.45; margin-top: 18px; color: #d6dae6; max-width: 960px; }
+  main { padding: 24px 72px 8px; }
+  .step { display: grid; grid-template-columns: 76px 1fr; gap: 28px; padding: 34px 0; border-bottom: 1px solid var(--line); }
+  .step:last-child { border-bottom: 0; }
+  .num { width: 68px; height: 68px; border-radius: 50%; background: var(--gold); color: var(--navy); font-weight: 800;
+         font-size: 34px; display: flex; align-items: center; justify-content: center; }
+  h2 { font-size: 32px; line-height: 1.2; font-weight: 800; color: var(--navy); }
+  .step p, .step li { font-size: 23px; line-height: 1.5; color: var(--ink); }
+  .step p { margin-top: 10px; }
+  .step ul { margin: 10px 0 0 26px; }
+  .muted { color: var(--muted) !important; }
+  code, .key { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f1f3f7; border: 1px solid var(--line);
+         border-radius: 6px; padding: 1px 8px; font-size: 21px; color: var(--navy); }
+  .shot { margin-top: 18px; width: 525px; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgba(20,26,46,.12); display: block; }
+  .reply { margin-top: 18px; border-left: 5px solid var(--gold); background: #faf7ef; border-radius: 0 12px 12px 0; padding: 18px 24px; }
+  .reply p { margin-top: 0; font-size: 21px; }
+  .reply p + p { margin-top: 10px; }
+  .reply .label { font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .tools { margin-top: 16px; display: grid; grid-template-columns: 250px 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .tools > div { padding: 13px 18px; font-size: 21px; line-height: 1.4; border-bottom: 1px solid var(--line); }
+  .tools > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .tools .t { font-weight: 800; color: var(--navy); background: #f6f7fa; }
+  .tools .t span { display: block; font-weight: 500; font-size: 16px; color: var(--muted); }
+  footer { margin: 8px 72px 56px; border-radius: 16px; background: #eef7f0; border: 2px solid var(--green); padding: 26px 32px; }
+  footer p { font-size: 22px; line-height: 1.5; }
+  footer strong { color: var(--green); }
+  footer .link { margin-top: 10px; font-weight: 700; color: var(--navy); font-size: 22px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">AI chief of staff tool kit</div>
+  <h1>Start in 5 steps</h1>
+  <p>No GitHub account, no code. About 20 minutes. You need a computer and an AI agent: Claude Code, Codex, Antigravity, Muse Code or another.</p>
+</header>
+<main>
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>Download the kit</h2>
+      <p>Open the link at the bottom of this page. Click the green <b>Code</b> button, then <b>Download ZIP</b>.</p>
+      <img class="shot" src="github-download-zip.png" alt="GitHub's green Code button opened, with Download ZIP at the bottom of the menu">
+    </div>
+  </section>
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Unzip it</h2>
+      <p>In your Downloads folder, double-click the file (on Windows: right-click it, then <b>Extract All</b>).
+         You get a folder called <code>ai-chief-of-staff-toolkit-main</code>. Move it to Documents.</p>
+    </div>
+  </section>
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Open the folder in your AI agent</h2>
+      <div class="tools">
+        <div class="t">Claude Code <span>Anthropic</span></div><div>Claude desktop app: <b>Code</b>, then <b>Local</b>, then <b>Open folder…</b></div>
+        <div class="t">Codex <span>OpenAI</span></div><div>Codex app: open a folder and pick the kit folder</div>
+        <div class="t">Antigravity <span>Google</span></div><div>Antigravity app: <b>New Project</b>, <b>Add Folder</b>, <b>Create</b></div>
+        <div class="t">Muse Code <span>Meta</span></div><div>Terminal: install it, open the kit folder, type <code>muse</code></div>
+        <div class="t">Any other</div><div>Open the kit folder in it</div>
+      </div>
+    </div>
+  </section>
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Type <code>set me up</code> and answer seven questions</h2>
+      <p>One question at a time, in plain words: what you want help with, how often, your goals, where your
+         information lives, your team of helpers, your rules, and which AI runs it. "I don't know" is a fine answer.</p>
+      <div class="reply">
+        <p class="label">What it says first</p>
+        <p>I'll ask you seven short questions, about ten minutes in all. Your answers are saved in a my/ folder
+           on this computer, and then you'll see a sample run.</p>
+        <p><b>Question 1 of 7: What do you want help with?</b> For example: get my week ready, prep my calls,
+           run my job search.</p>
+      </div>
+      <p class="muted">If the questions do not start, type: Read AGENTS.md and set me up. When it asks before running a command or saving a file, say yes. It works on the files in this folder.</p>
+    </div>
+  </section>
+  <section class="step">
+    <div class="num">5</div>
+    <div>
+      <h2>See your first page</h2>
+      <p>It runs a sample first and opens the page. Then you drop a few files (emails, notes, a calendar export)
+         in the <code>inbox</code> folder and it runs your own first morning. You answer Yes or Not now on the page.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><strong>It never sends, posts, pays, books or deletes anything.</strong> It writes drafts, and you decide.
+     Your setup is saved on your computer.</p>
+  <p class="link">github.com/alcircandido/ai-chief-of-staff-toolkit</p>
+</footer>
+</body>
+</html>

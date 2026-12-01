@@ -56,7 +56,12 @@ saved in the `my/` folder on this computer, then a sample run they can see). Che
    anything, never print a password, and state only facts they can point to. Then ask: "Anything the helpers must
    always do, or never do?" Examples: never write to my boss, answer in Portuguese, no meetings before 10 AM.
 7. Their agent. Say which tool will run the helpers each time (the one you are), and what it costs them:
-   one run makes three calls to it plus one for each lead. Ask if that is fine.
+   one run makes three calls to it plus one for each lead. Ask if that is fine. Then check that its terminal command
+   is installed: run the first word of its `agent` value below with `--version`. A desktop app (the Claude app, the
+   Codex app, the Antigravity app) does not add it. When it is missing, send them to the tool's own install page
+   (Claude Code: https://code.claude.com/docs/en/setup, Antigravity CLI: https://antigravity.google/docs/getting-started,
+   Muse Code: https://dev.meta.ai/docs/muse-code, Codex: its own docs) and wait. They install it and sign in once
+   themselves.
 
 Then read their setup back in a short list and ask: "Shall I save this?" On a yes, write the files below.
 
@@ -71,13 +76,16 @@ Then read their setup back in a short list and ask: "Shall I save this?" On a ye
            {"id": "network", "name": "Network", "job": "drafts notes to old colleagues", "later": true}]}
 ```
 
-The `agent` value, by tool. It must read a prompt on standard input and print the answer:
+The `agent` value, by tool. It must read a prompt on standard input and print the answer. For a tool that takes the
+prompt as an argument, wrap it in `sh -c '... "$(cat)"'` (Mac and Linux):
 
 | Tool | `agent` |
 |------|---------|
-| Claude Code | `claude -p` |
-| Codex | `codex exec --skip-git-repo-check -` |
-| Gemini CLI | `gemini` |
+| Claude Code (Claude app or terminal) | `claude -p` |
+| Codex (Codex app or terminal) | `codex exec --skip-git-repo-check -` |
+| Antigravity (Google) | `sh -c 'agy -p "$(cat)"'` |
+| Muse Code (Meta) | `sh -c 'muse exec "$(cat)"'` |
+| Gemini CLI (Google, now for paid licenses) | `gemini` |
 | Any other | its command that reads standard input and prints the answer. If you do not know one, leave it empty and say so |
 
 `my/goals.md`: the table shape of `examples/goals.md`, with their goals and measures.

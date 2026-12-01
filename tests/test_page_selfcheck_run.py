@@ -236,6 +236,23 @@ class TeamTest(unittest.TestCase):
             self.assertEqual((page.count('<div class="card"'), res["missing"]), (3, []))
             self.assertEqual((res["selfcheck"]["faults"], res["selfcheck"]["lines"]), (0, []))
 
+    def test_a_missing_agent_command_is_one_plain_line(self):
+        """A desktop app does not add its terminal command: the run says so instead of a traceback."""
+        with self.assertRaises(SystemExit) as e:
+            run_morning.agent_command({"agent": "no-such-agent-command-xyz -p"})
+        self.assertIn("'no-such-agent-command-xyz' is not installed", str(e.exception))
+        self.assertEqual(run_morning.agent_command({"agent": "sh -c 'cat'"}), "sh -c 'cat'")
+
+    @unittest.skipIf(os.name == "nt", "the sh adapter is for Mac and Linux")
+    def test_a_tool_that_takes_the_prompt_as_an_argument(self):
+        """Antigravity (agy -p) and Muse Code (muse exec) take the prompt as an argument: the sh adapter hands it over."""
+        cmd = "sh -c 'P=\"$(cat)\"; printf \"{\\\"chars\\\": %s}\" \"${#P}\"'"
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "lead.md"
+            p.write_text("note\n---\nSay hello.")
+            out = run_morning.ask_agent("voice", p, "rules", {"a": 1}, cmd)
+        self.assertGreater(out["chars"], len("rules Say hello."))
+
     def test_your_own_team_of_two_from_the_inbox_folder(self):
         """A team the setup wrote, with names the kit never saw, reading only the files dropped in a folder."""
         team = {"job": "Run my job search", "when": "every morning", "agent": "", "leads": [

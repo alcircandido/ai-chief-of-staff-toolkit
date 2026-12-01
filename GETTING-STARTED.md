@@ -2,7 +2,9 @@
 
 You do not need to know AI or code for this. You open this folder in an AI agent you already have (Claude Code,
 Codex, Gemini CLI or another) and say "set me up". It asks you seven short questions, one at a time, writes your setup
-and shows you a sample run. It takes about fifteen minutes, and nothing is sent anywhere.
+and shows you a sample run. It takes about twenty minutes, and it never sends anything for you.
+
+Never used GitHub? [Set it up](#set-it-up-about-20-minutes) starts from the download, with a picture of each step.
 
 ## What you will see
 
@@ -38,32 +40,44 @@ with plain code before anything reaches you. Then the run builds the one page wh
 
 ## What you need
 
-- An AI agent that works in a folder on your computer: Claude Code, Codex, Gemini CLI, or any other that reads
-  `AGENTS.md`.
+- An AI agent that works in a folder on your computer: Claude Code (Anthropic), Codex (OpenAI), Antigravity
+  (Google), Muse Code (Meta), or any other. Each has its own plans, and Antigravity has a free tier.
+- No GitHub account.
 - Python 3.9 or newer. Your agent checks it for you and tells you what to do if it is missing.
 
 The kit is tested on a Mac. On Windows, your agent types `py` where this guide says `python3`.
 
-## Set it up (about 15 minutes)
+## Set it up (about 20 minutes)
+
+![Start in 5 steps: 1 download the kit with the green Code button and Download ZIP, 2 unzip it, 3 open the folder in your AI agent (Claude Code, Codex, Antigravity, Muse Code or another), 4 type set me up and answer seven questions, 5 see your first page](docs/start-in-5-steps.png)
 
 ### 1. Get the kit
 
-On this page, press the green Code button, then Download ZIP, and unzip it.
-Or, with git: `git clone https://github.com/alcircandido/ai-chief-of-staff-toolkit.git`
+At the top of the [kit's page](https://github.com/alcircandido/ai-chief-of-staff-toolkit), click the green
+**Code** button, then **Download ZIP**, without signing in.
+
+Unzip it: on a Mac, double-click the file in your Downloads folder; on Windows, right-click it and choose
+**Extract All**. You get a folder called `ai-chief-of-staff-toolkit-main`. Move it to Documents.
+
+If you use git: `git clone https://github.com/alcircandido/ai-chief-of-staff-toolkit.git`
 
 ### 2. Open the folder in your agent
 
-Open a terminal in the folder. On a Mac, open Terminal, type `cd ` with a space after it, drag the folder onto
-the window and press Return. Then start your agent and say the words in the last column:
+| Your agent | How to open the kit folder in it |
+|------------|----------------------------------|
+| Claude Code (Anthropic) | In the [Claude desktop app](https://claude.com/download), click **Code**, choose **Local** under the message box, then **Open folder…** |
+| Codex (OpenAI) | In the Codex app, open a folder and pick the kit folder |
+| Antigravity (Google) | In the [Antigravity app](https://antigravity.google), click **New Project** (the folder with a plus), **Add Folder**, then **Create** |
+| Muse Code (Meta) | In a terminal, install it from [its page](https://dev.meta.ai/docs/muse-code), open the kit folder and type `muse` |
+| Any other | Open the kit folder in it |
 
-| Your agent | Type | Then say |
-|------------|------|----------|
-| Claude Code | `claude` | `/setup` |
-| Codex | `codex` | `set me up` |
-| Gemini CLI | `gemini` | `/setup` |
-| Any other | open this folder in it | `Read AGENTS.md and set me up` |
+Then type `set me up` and press Enter. If the questions do not start, type `Read AGENTS.md and set me up`.
+In Claude Code and Gemini CLI, `/setup` works too.
 
-If your agent is an app rather than a terminal, open this folder in it and say the same.
+In a terminal (on a Mac: type `cd ` with a space after it, drag the folder onto the window and press Return), start
+your agent with `claude`, `codex`, `agy`, `muse` or `gemini` and say the same.
+
+When your agent asks before it runs a command or saves a file, say yes: the setup writes only inside this folder.
 
 ### 3. Answer the questions
 
@@ -77,6 +91,9 @@ Your setup goes in the `my/` folder: your job and team, your goals, and your rul
 
 It runs the sample and opens the page. Then you drop three to five files in the `inbox/` folder, and it runs
 your first morning with the one or two leads you start with.
+
+Your own runs call your agent's terminal command, which a desktop app does not add. The setup checks for it
+and, when it is missing, shows you its install page. You install it and sign in once.
 
 ## Each time after that
 

@@ -11,9 +11,12 @@ The picture shows one job and five leads. Yours can be any job, with your own tw
 
 ## Start here
 
-Open this folder in your AI agent (Claude Code, Codex, Gemini CLI or another) and type `/setup` or say "set me up".
+Open this folder in your AI agent (Claude Code, Codex, Antigravity, Muse Code or another) and type `/setup` or say "set me up".
 It asks you seven plain questions, writes your setup and shows you a sample run, and you need no AI knowledge for it.
 The [getting-started guide](GETTING-STARTED.md) shows what you will see, step by step.
+
+**Never used GitHub?** [Start in 5 steps](GETTING-STARTED.md#set-it-up-about-20-minutes), from the download to your
+first page, with a picture of each step.
 
 Or run the sample now (Python 3.9 or newer, nothing to install), then open `out-demo/2026-01-12/page.html`:
 
