@@ -11,12 +11,13 @@ The picture shows one job and five leads. Yours can be any job, with your own tw
 
 ## Start here
 
-Open this folder in your AI agent (Claude Code, Codex, Antigravity, Muse Code or another) and type `/setup` or say "set me up".
-It asks you seven plain questions, writes your setup and shows you a sample run, and you need no AI knowledge for it.
-The [getting-started guide](GETTING-STARTED.md) shows what you will see, step by step.
+[![Start in 5 steps: 1 download the kit with the green Code button and Download ZIP, 2 unzip it, 3 open the folder in your AI agent (Claude Code, Codex, Antigravity, Muse Code or another), 4 type set me up and answer seven questions, 5 see your first page](docs/start-in-5-steps.png)](GETTING-STARTED.md#set-it-up-about-20-minutes)
 
-**Never used GitHub?** [Start in 5 steps](GETTING-STARTED.md#set-it-up-about-20-minutes), from the download to your
-first page, with a picture of each step.
+You need no GitHub account and no AI knowledge. The [getting-started guide](GETTING-STARTED.md#set-it-up-about-20-minutes)
+has the same five steps in words.
+
+Once the folder is open in your AI agent, type `/setup` or say "set me up". It asks you seven plain questions, writes
+your setup and shows you a sample run.
 
 Or run the sample now (Python 3.9 or newer, nothing to install), then open `out-demo/2026-01-12/page.html`:
 
@@ -50,7 +51,7 @@ Four ideas hold it together:
 | `agents/` | The prompt templates: the chief of staff, one lead template for every lead, the Auditor. |
 | `playbooks/` | How a shared skill is written, a template, and three starters: one voice, one look, one way to prep a call. |
 | `examples/` | The sample team and goals, reads, the chief's split, five lead reports, a chief proposal with planted mistakes, the Auditor's look, a starting list. |
-| `tests/` | 47 tests. Every script rule has at least one. |
+| `tests/` | 49 tests. Every script rule has at least one. |
 | `docs/` | The picture at the top, as a GIF and as a still, and the page the demo builds. |
 
 ## The team in the picture

@@ -134,4 +134,4 @@ of git. What leaves your computer is the prompt your agent sends to its AI provi
   standard input and prints JSON. Claude Code is `claude -p`, Codex is `codex exec --skip-git-repo-check -`, and Gemini
   CLI is `gemini`. `python3 tests/fake_agent.py` is a free stand-in that answers from the sample files.
 - Each agent starts in an empty folder, so it sees only its prompt and not `AGENTS.md`.
-- `python3 -m unittest discover tests` runs all 47 tests in under a second.
+- `python3 -m unittest discover tests` runs all 49 tests in under a second.
