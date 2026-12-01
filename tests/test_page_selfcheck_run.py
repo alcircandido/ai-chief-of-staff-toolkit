@@ -1,10 +1,10 @@
-import json, os, shlex, shutil, sys, tempfile, unittest
+import json, os, shlex, shutil, sys, tempfile, unittest, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "rules"))
-import build_page, ledger as L, run_morning, script_rules as S, selfcheck as C, slice_rules as R
+import build_page, ledger as L, read_folder, run_morning, script_rules as S, selfcheck as C, setup_files as F, slice_rules as R
 
 DAY = "2026-01-12"  # a Monday
 
@@ -122,32 +122,42 @@ class SelfCheckTest(unittest.TestCase):
             self.assertEqual((s["filed"], s["lines"]), (0, ["List row past-its-date: past due since 2026-01-02."]))
 
 
+F.MY = ROOT / "tests/no-setup-here"  # the tests never read your own setup in my/, so they pass before and after it
+EXAMPLE = F.team(demo=True)
+LEADS = tuple(x["id"] for x in EXAMPLE["leads"])
+
+
 class RulesFileTest(unittest.TestCase):
     TEXT = "# title\n- [chief] before any section: ignored\n## Safety\n- [all] Never send.\n- [voice] Drafts only.\n" \
-           "- [chief, auditor] Short lines.\n## Newer\n- Not tagged yet.\n"
+           "- [chief, auditor] Short lines.\n- [leads] One task each.\n## Newer\n- Not tagged yet.\n"
 
     def test_each_agent_gets_only_its_slice(self):
-        chief, voice = R.slice_for(self.TEXT, "chief"), R.slice_for(self.TEXT, "voice")
+        chief, voice = R.slice_for(self.TEXT, "chief", LEADS), R.slice_for(self.TEXT, "voice", LEADS)
         self.assertIn("- Never send.", chief)
         self.assertIn("- Short lines.", chief)
         self.assertNotIn("Drafts only", chief)
         self.assertIn("- Drafts only.", voice)
         self.assertNotIn("Short lines", voice)
         self.assertNotIn("before any section", chief)
+        self.assertIn("- One task each.", voice)  # [leads] reaches every lead
+        self.assertNotIn("One task each", chief)  # and no one else
 
     def test_an_untagged_rule_reaches_every_agent(self):
-        for agent in R.TAGS:
-            self.assertIn("- Not tagged yet. (not sorted yet: applies to every agent)", R.slice_for(self.TEXT, agent))
+        for agent in ("chief", "auditor", "hourly") + LEADS:
+            self.assertIn("- Not tagged yet. (not sorted yet: applies to every agent)", R.slice_for(self.TEXT, agent, LEADS))
 
     def test_a_misspelled_tag_is_caught(self):
-        self.assertEqual(R.unknown_tags("## A\n- [cheif, voice] x\n"), ["cheif"])
-        self.assertEqual(R.unknown_tags("## A\n- [desk, hourly] x\n"), ["desk"])  # the old team names are gone
+        known = F.tags(EXAMPLE)
+        self.assertEqual(R.unknown_tags("## A\n- [cheif, voice] x\n", known), ["cheif"])
+        self.assertEqual(R.unknown_tags("## A\n- [desk, hourly, leads] x\n", known), ["desk"])
 
     def test_the_rules_file_in_this_kit_is_sound(self):
         text = (ROOT / "rules/RULES.md").read_text()
-        self.assertEqual(R.unknown_tags(text), [])
-        for agent in R.TAGS:
-            self.assertGreaterEqual(R.slice_for(text, agent).count("\n- "), 5)
+        self.assertEqual(R.unknown_tags(text, F.tags(EXAMPLE)), [])
+        for agent in ("chief", "auditor", "hourly") + LEADS:
+            self.assertGreaterEqual(R.slice_for(text, agent, LEADS).count("\n- "), 5)
+        safety = R.slice_for(text, "bills", ("bills",))  # a lead the example team does not have still gets Safety
+        self.assertIn("Never send, post, pay, book or delete anything.", safety)
 
 
 class DemoRunTest(unittest.TestCase):
@@ -175,9 +185,24 @@ class DemoRunTest(unittest.TestCase):
 class TeamTest(unittest.TestCase):
     def test_only_the_leads_with_a_task_are_started(self):
         split = {"tasks": {"voice": "Set up the calls", "scout": " ", "keeper": "Check the bills", "ghost": "x"}}
-        self.assertEqual(run_morning.active_leads(split), ["voice", "keeper"])
+        self.assertEqual(run_morning.active_leads(split, LEADS), ["voice", "keeper"])
         self.assertEqual(run_morning.active_leads(split, ("keeper",)), ["keeper"])
-        self.assertEqual(run_morning.active_leads({}), [])
+        self.assertEqual(run_morning.active_leads({}, LEADS), [])
+
+    def test_the_team_file_is_read_safely(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "team.json"
+            p.write_text(json.dumps({"job": "Run my job search", "leads": [
+                {"name": "Job Finder", "job": "finds roles that fit"}, {"id": "chief", "name": "Chief"},
+                {"name": "job finder", "job": "twice"}, {"name": "Letters", "job": "drafts cover letters"},
+                {"name": "Network", "job": "drafts notes to old colleagues", "later": True}]}))
+            t = F.team(path=p)
+            self.assertEqual([(x["id"], x["name"]) for x in t["leads"]], [("job-finder", "Job Finder"), ("letters", "Letters")])
+            self.assertEqual([x["id"] for x in t["later"]], ["network"])  # on the team, not run yet
+            self.assertEqual(t["job"], "Run my job search")
+            self.assertIn("letters", F.tags(t))
+            self.assertIn("network", F.tags(t))  # a rule may already name a lead for later
+        self.assertEqual([x["name"] for x in EXAMPLE["leads"]], ["Navigator", "Builder", "Voice", "Scout", "Keeper"])
 
     def test_the_auditor_holds_and_a_script_applies_it(self):
         p = {"decisions": [{"id": "a"}, {"id": "b"}]}
@@ -197,12 +222,12 @@ class TeamTest(unittest.TestCase):
             os.environ["AGENT_CMD"] = f"{shlex.quote(sys.executable)} {shlex.quote(str(ROOT / 'tests/fake_agent.py'))}"
             try:
                 res = run_morning.run(DAY, d, ledger_path=Path(d) / "ledger.json", log=lambda _: None,
-                                      job="Get my week ready", leads=("voice", "keeper"))
+                                      job="Get my week ready", leads=["voice", "keeper"])
             finally:
                 del os.environ["AGENT_CMD"]
             reports = {p.stem: json.loads(p.read_text()) for p in (res["folder"] / "reports").iterdir()}
             self.assertEqual(sorted(reports), ["keeper", "voice"])
-            self.assertTrue(all(r["prompt_ok"] for r in reports.values()))
+            self.assertTrue(all(r["prompt_ok"] and r["job_ok"] and r["cwd_clean"] for r in reports.values()))
             self.assertEqual((reports["voice"]["saw_yesterday"], reports["keeper"]["saw_yesterday"]), (True, False))
             self.assertEqual([i for i, _ in res["held"]], ["call-time"])
             page = res["page"].read_text()
@@ -210,6 +235,63 @@ class TeamTest(unittest.TestCase):
             self.assertIn('data-id="call-time"', page)
             self.assertEqual((page.count('<div class="card"'), res["missing"]), (3, []))
             self.assertEqual((res["selfcheck"]["faults"], res["selfcheck"]["lines"]), (0, []))
+
+    def test_your_own_team_of_two_from_the_inbox_folder(self):
+        """A team the setup wrote, with names the kit never saw, reading only the files dropped in a folder."""
+        team = {"job": "Run my job search", "when": "every morning", "agent": "", "leads": [
+            {"id": "finder", "name": "Finder", "job": "finds roles that fit"},
+            {"id": "letters", "name": "Letters", "job": "drafts cover letters, never sends"}]}
+        with tempfile.TemporaryDirectory() as d:
+            inbox = Path(d) / "inbox"
+            inbox.mkdir()
+            (inbox / "roles.md").write_text("Two roles to look at: a sales lead role and a partner role.")
+            shutil.copy(ROOT / "examples/ledger.json", Path(d) / "ledger.json")
+            team["agent"] = f"{shlex.quote(sys.executable)} {shlex.quote(str(ROOT / 'tests/fake_agent.py'))}"
+            old = read_folder.INBOX
+            read_folder.INBOX = inbox
+            lines = []
+            try:
+                res = run_morning.run(DAY, Path(d) / "out", ledger_path=Path(d) / "ledger.json", log=lines.append, team=team)
+            finally:
+                read_folder.INBOX = old
+            reads = json.loads((res["folder"] / "reads.json").read_text())
+            self.assertEqual(len(reads["notes"]), 1)
+            (inbox / "noon.txt").write_text("A file dropped later the same day.")
+            read_folder.INBOX = inbox
+            try:  # a second run the same day reads the folder again
+                run_morning.run(DAY, Path(d) / "out", ledger_path=Path(d) / "ledger.json", log=lines.append, team=team)
+            finally:
+                read_folder.INBOX = old
+            self.assertEqual(len(json.loads((res["folder"] / "reads.json").read_text())["notes"]), 2)
+            self.assertEqual(sorted(p.stem for p in (res["folder"] / "reports").iterdir()), ["finder", "letters"])
+            self.assertIn('one task each for Finder, Letters', lines[2])
+            self.assertIn("unknown tag(s)", lines[1])  # the example rules name leads this team does not have: said, not hidden
+            self.assertEqual(res["missing"], [])
+
+
+class ReadFolderTest(unittest.TestCase):
+    def test_notes_mail_and_calendar_become_reads(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "list.txt").write_text("Call the plumber.\nPay the phone bill by Jan 25.")
+            (Path(d) / "a.eml").write_text("From: A Client <a@example.com>\nSubject: Can we meet next week?\n"
+                                           "Date: Sat, 10 Jan 2026 09:00:00 -0500\nMessage-ID: <m1@example.com>\n\nAny day works.\n")
+            (Path(d) / "cal.ics").write_text("BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20260113T140000\nDTEND:20260113T150000\n"
+                                            "SUMMARY:Planning\\, team\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20260301\n"
+                                            "SUMMARY:Too far ahead\nEND:VEVENT\nEND:VCALENDAR\n")
+            (Path(d) / "invoices.csv").write_text("\ufeffClient,Amount,Due\nA Client,1200,2026-01-20\n,,\n")
+            with zipfile.ZipFile(Path(d) / "plan.docx", "w") as z:
+                z.writestr("word/document.xml", '<w:document><w:body><w:p><w:r><w:t>Week 3 plan</w:t></w:r></w:p></w:body></w:document>')
+            (Path(d) / ".DS_Store").write_text("x")
+            r = read_folder.read(d, DAY)
+            self.assertEqual(sorted(n["text"] for n in r["notes"]), ["Call the plumber. Pay the phone bill by Jan 25.", "Week 3 plan"])
+            self.assertEqual(r["tables"], [{"file": "invoices.csv", "rows": [{"Client": "A Client", "Amount": "1200", "Due": "2026-01-20"}]}])
+            self.assertEqual((r["mail"][0]["subject"], r["mail"][0]["date"]), ("Can we meet next week?", "2026-01-10"))
+            self.assertEqual(r["calendar"], [{"start": "2026-01-13T14:00", "end": "2026-01-13T15:00", "title": "Planning, team"}])
+            self.assertEqual(r["busy"], [["2026-01-13T14:00", "2026-01-13T15:00"]])
+
+    def test_an_empty_folder_reads_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(read_folder.read(d, DAY), {})
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 A playbook is one file that says how a kind of work is done here: how a text is written, how a picture or a deck
 should look, how a call is prepared, how a page is laid out for review. Every agent that does that kind of work reads
-the same file. That is what keeps seven agents from producing seven styles.
+the same file. That is what keeps every agent on one style.
 
 - **One voice** for texts: `voice.md`
 - **One look** for pictures, decks and pages: `look.md`

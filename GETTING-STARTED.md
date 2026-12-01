@@ -1,13 +1,15 @@
 # Getting started
 
-You can watch the whole kit work in 5 minutes, on a made-up week, before you set anything up.
-The demo needs no AI account and sends nothing, and your files stay on your computer.
-If you like what you see, one afternoon makes it yours.
+You do not need to know AI or code for this. You open this folder in an AI agent you already have (Claude Code,
+Codex, Gemini CLI or another) and say "set me up". It asks you seven short questions, one at a time, writes your setup
+and shows you a sample run. It takes about fifteen minutes, and nothing is sent anywhere.
 
 ## What you will see
 
-The demo runs the job from the picture, "Get my week ready", on sample files: four emails, four meetings,
-two bills, two drafts and an open list of seven items. Your terminal shows each step of the run:
+The sample run does the job from the picture, "Get my week ready", with five leads (helpers with one job each),
+on made-up files: four emails, four meetings, two bills, two drafts and an open list of seven items. Your own job
+and team come from your answers: "prep my calls" with two leads, "keep my studio's invoices in order" with three,
+or anything else. Your terminal shows each step of the run:
 
 ```
 1. scripts read first, no AI: 12 items from 4 sources
@@ -36,121 +38,83 @@ with plain code before anything reaches you. Then the run builds the one page wh
 
 ## What you need
 
-Python 3.9 or newer. To check, type `python3 --version` in a terminal; if it is missing, get it at python.org.
-The kit is tested on a Mac, and the commands here are written for a Mac or Linux terminal.
-On Windows, type `py` where this guide says `python3`.
+- An AI agent that works in a folder on your computer: Claude Code, Codex, Gemini CLI, or any other that reads
+  `AGENTS.md`.
+- Python 3.9 or newer. Your agent checks it for you and tells you what to do if it is missing.
 
-The demo needs nothing else: no install, no account, no key. To run it for real later, you also need an AI agent
-you can start from the terminal (step 4 of the afternoon).
+The kit is tested on a Mac. On Windows, your agent types `py` where this guide says `python3`.
 
-## See it run (5 minutes)
+## Set it up (about 15 minutes)
 
 ### 1. Get the kit
 
 On this page, press the green Code button, then Download ZIP, and unzip it.
 Or, with git: `git clone https://github.com/alcircandido/ai-chief-of-staff-toolkit.git`
 
-### 2. Open a terminal in that folder
+### 2. Open the folder in your agent
 
-On a Mac, open Terminal, type `cd ` with a space after it, drag the folder onto the window and press Return.
+Open a terminal in the folder. On a Mac, open Terminal, type `cd ` with a space after it, drag the folder onto
+the window and press Return. Then start your agent and say the words in the last column:
 
-### 3. Run the demo
+| Your agent | Type | Then say |
+|------------|------|----------|
+| Claude Code | `claude` | `/setup` |
+| Codex | `codex` | `set me up` |
+| Gemini CLI | `gemini` | `/setup` |
+| Any other | open this folder in it | `Read AGENTS.md and set me up` |
 
-```
-python3 scripts/run_morning.py --demo
-```
+If your agent is an app rather than a terminal, open this folder in it and say the same.
 
-### 4. Open the page it built
+### 3. Answer the questions
 
-On a Mac, type `open out-demo/2026-01-12/page.html`. Tap a few Yes and Not now buttons and watch the answers box
-at the bottom fill in.
+What you want help with, how often, up to five goals, where your information lives, your team, your rules,
+and the agent that runs it. Answer in your own words. "I don't know" is a fine answer: it suggests one and asks
+if it fits. It reads your setup back to you before it saves anything.
 
-### 5. Run the tests if you like
+Your setup goes in the `my/` folder: your job and team, your goals, and your rules on top of the safety rules.
 
-`python3 -m unittest discover tests` runs all 42 in under a second.
+### 4. See the sample, then your first run
 
-The demo starts from the same sample files every time, so run it as often as you want.
+It runs the sample and opens the page. Then you drop three to five files in the `inbox/` folder, and it runs
+your first morning with the one or two leads you start with.
 
-## Make it yours (one afternoon)
+## Each time after that
 
-The first three steps use no AI at all, so you shape the system before your first agent call.
+Drop what is new in `inbox/` and take out what is done. Then open the folder in the same agent and say "run my morning".
 
-### 1. Write your goals (20 minutes)
+| File | What it is | How to get it |
+|------|------------|---------------|
+| `.eml` | an email | In Gmail, open it, then the three dots, Download message. In Apple Mail, drag it into the folder. |
+| `.ics` | your calendar | In Google Calendar, Settings, Import & export, Export. It saves a zip: unzip it and drop the `.ics` in. |
+| `.csv` | a spreadsheet, like your invoices | In Google Sheets, File, Download, `.csv`. In Excel, Save As, CSV. |
+| `.txt`, `.md`, `.docx` | notes, lists, Word documents | Save or drop them in as they are. |
 
-Edit `examples/goals.md` into your own, with five goals at most and one measure each.
-The run reads this file every morning and ranks everything by it.
+On your page, tap Yes or Not now on each decision, copy the answers box at the bottom and paste it to your agent.
+It updates your list: a Yes is approved, and a Not now comes back in a week.
 
-### 2. Start your list (20 minutes)
+When it gets something wrong, tell your agent in plain words. It becomes a rule, and the helpers follow it from
+the next run. To add a lead you kept for later, or change your goals, say so.
 
-Add what is open for you right now, one line each, then read the list back:
-
-```
-python3 scripts/ledger.py add "Send the January invoice" --owner you --needs "Press Send on the draft" --due 2026-01-16 --goal money
-python3 scripts/ledger.py brief
-```
-
-The list lives in `data/ledger.json`, and only this script writes to it.
-
-### 3. Write your rules (30 minutes)
-
-Edit `rules/RULES.md` and keep its Safety section as it is. Tag each line with the agents it is for,
-then run `python3 rules/slice_rules.py` to see what each agent gets.
-
-### 4. Try your agent on the sample week (30 minutes)
-
-`AGENT_CMD` is any command that reads a prompt on standard input and prints JSON.
-With Claude Code installed, for example, it is `claude -p`. Copy the sample mail and calendar into today's folder
-and start with one lead, Voice:
-
-```
-mkdir -p out/$(date +%F)
-cp examples/reads.json out/$(date +%F)/reads.json
-AGENT_CMD="claude -p" python3 scripts/run_morning.py --job "Get my week ready" --leads voice
-```
-
-With one lead, a run makes 4 agent calls: the chief splits the job, Voice works, the chief plans and the Auditor looks.
-With all five leads it makes 8. To test the wiring for free, set `AGENT_CMD="python3 tests/fake_agent.py"`,
-a stand-in that answers from the sample files.
-
-### 5. Write your reader (45 minutes)
-
-A reader is a small script that runs before the morning run and writes `out/DAY/reads.json` from your own mail,
-calendar, bills or anything else you follow. Keep the shape of `examples/reads.json`, one list per source.
-Add a `busy` list of your busy times, in the shape of `examples/busy.json`, so the Auditor can check every time
-an agent offers. Your agent can write the reader with you.
-
-### 6. Schedule it
-
-One run each morning: the reader first, then `run_morning.py`.
-
-When Voice needs more than the shared template, copy `agents/lead.md` to `agents/voice.md` and add its sources,
-two drafts you approved and the playbook it reads (`playbooks/voice.md`). The run uses the copy when it finds one.
-
-## Your first week
-
-Keep to one lead for a week of mornings. After that, drop `--leads voice` and all five work at once.
-
-Each morning, open `out/DAY/page.html` and tap your answers. Copy the answers box into a file, for example
-`answers.json`, and run `python3 scripts/ledger.py answers answers.json`. A Yes marks the row approved,
-and a Not now puts it to sleep for a week.
-
-When it gets something wrong, leave the output alone and add a line to `rules/RULES.md`. If code can check it,
-add the check to `scripts/script_rules.py` with a test. Once a week, `python3 scripts/ledger.py verify` names
-the rows nobody has re-read against the real source.
+To have it read your mail or calendar directly, ask your agent to write a reader with you. You sign in yourself.
 
 ## What it never does
 
-Every agent gets the Safety rules on every run: never send, post, pay, book or delete. Voice and Keeper write drafts,
-and you press Send. The kit has no code that sends anything over the network. Carrying out what you approved is
-an hourly script you write yourself, and it does only the step each row names.
+Every agent gets the safety rules on every run: never send, post, pay, book or delete. The helpers write drafts and
+proposals, and you press Send. The kit has no code that sends anything over the network.
 
-## Cost, data and code
+## Cost and your data
 
-The demo costs nothing. A real run costs whatever your agent charges for 4 calls with one lead, or 8 with all five.
-Any agent works if you can start it from a terminal and it reads a prompt on standard input and prints JSON.
+The sample run costs nothing. A real run makes three calls to your agent, plus one for each lead: five calls with two
+leads. On a subscription they count toward its limits; on pay as you go they are billed.
 
-The list stays in `data/` and each day's run in `out/`, both on your computer and both left out of git
-by `.gitignore`. What leaves your computer is the prompt your agent command sends to its AI provider.
+Your setup (`my/`), your files (`inbox/`), your list (`data/`) and each day's run (`out/`) stay on your computer and out
+of git. What leaves your computer is the prompt your agent sends to its AI provider on each call.
 
-The demo needs no code from you. To plug in your own mail and calendar you write one small script, the reader
-in step 5, and your agent can write it with you from `examples/reads.json`.
+## For people who write code
+
+- `python3 scripts/run_morning.py --demo` runs the sample with no agent and no account.
+- The agent command is `"agent"` in `my/team.json`, or `AGENT_CMD` when it is set: any command that reads a prompt on
+  standard input and prints JSON. Claude Code is `claude -p`, Codex is `codex exec --skip-git-repo-check -`, and Gemini
+  CLI is `gemini`. `python3 tests/fake_agent.py` is a free stand-in that answers from the sample files.
+- Each agent starts in an empty folder, so it sees only its prompt and not `AGENTS.md`.
+- `python3 -m unittest discover tests` runs all 47 tests in under a second.

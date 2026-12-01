@@ -1,0 +1,12 @@
+{
+ "job": "Get my week ready",
+ "when": "every morning",
+ "agent": "",
+ "leads": [
+  {"id": "navigator", "name": "Navigator", "job": "sets priorities"},
+  {"id": "builder", "name": "Builder", "job": "builds and tests"},
+  {"id": "voice", "name": "Voice", "job": "drafts my messages"},
+  {"id": "scout", "name": "Scout", "job": "does the research"},
+  {"id": "keeper", "name": "Keeper", "job": "money and contracts"}
+ ]
+}

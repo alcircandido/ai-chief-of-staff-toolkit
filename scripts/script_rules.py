@@ -133,7 +133,9 @@ def judge(proposal, rows, day, state=None, busy=()):
         except KeyError:
             say(8, f"decision on '{d['id']}': the list holds no such row, dropped")
             continue
-        if row["status"] != "open":
+        if any(k["id"] == row["id"] for k in keep):
+            say(3, f"a second decision on {row['id']} was dropped: one decision per item on the page")
+        elif row["status"] != "open":
             say(8, f"{row['id']} is closed on the list: not asked")
         elif row.get("answered"):
             say(1, f"{row['id']} was answered on {row['answered']}: not asked again")

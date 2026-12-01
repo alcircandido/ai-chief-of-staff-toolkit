@@ -12,8 +12,9 @@ How to write a rule:
 - When a rule can be checked by code, add the check to `scripts/script_rules.py` with a test, and keep the line here too.
 - Date a rule that came from a correction, and keep your own words when they are short. The reason helps the agent judge edge cases.
 
-Agents in this kit: `chief` (the chief of staff), the five leads `navigator`, `builder`, `voice`, `scout`, `keeper`, and `auditor`.
-The hourly run (carry out what you approved, turn invites into holds) is a script, not an agent. Its rules are tagged `hourly`.
+Tags: `[all]` for every agent, `[chief]` for the chief of staff, `[leads]` for every lead on your team,
+a lead's own name for that lead alone (`[voice]`), `[auditor]`, and `[hourly]` for the hourly script.
+The team is in `my/team.json` once the setup wrote it, else the example team in `examples/team.json`.
 
 ## Safety
 
@@ -27,7 +28,7 @@ The hourly run (carry out what you approved, turn invites into holds) is a scrip
 
 - [all] State a fact only when the input holds it, and name the source and its date. Mark anything else "unverified".
 - [all] Write absolute dates (Jan 16, 2026), never only "today" or "next week". Do not write a weekday: a script computes it.
-- [navigator, builder, voice, scout, keeper] Report only what is new since the last run. A script compares your report with yesterday's.
+- [leads] Report only what is new since the last run. A script compares your report with yesterday's.
 - [scout] Every fact in a brief names its source and its date. Leave out what you cannot source.
 - [chief, auditor] Before calling a message unanswered, look for the person's own reply in the sent folder.
 
@@ -35,7 +36,7 @@ The hourly run (carry out what you approved, turn invites into holds) is a scrip
 
 - [chief] Split the job into one task per lead, one plain sentence each. A lead with nothing to do is left out.
 - [chief] No task may wait on another lead's answer: the leads work at once.
-- [navigator, builder, voice, scout, keeper] Do only the task the chief of staff gave you. Work that belongs to another lead is one line in your report, not done by you.
+- [leads] Do only the task the chief of staff gave you. Work that belongs to another lead is one line in your report, not done by you.
 
 ## The list
 

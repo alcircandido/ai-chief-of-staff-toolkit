@@ -63,6 +63,15 @@ class ScriptRulesTest(unittest.TestCase):
         self.assertEqual(out["decisions"][0]["id"], "answer-the-school")
         self.assertEqual(L.find(r, "answer-the-school")["needs"], "Say yes?")
 
+    def test_rule_3_one_decision_per_item(self):
+        """Two new decisions on one mail thread land on one row: the page asks once, so one answer means one thing."""
+        r = rows()
+        ask = {"decisions": [{"id": "new", "title": "Invoice 108 is late", "question": "Send the reminder?", "thread": "t-9"},
+                             {"id": "new", "title": "Pay invoice 112 in two parts", "question": "Say yes?", "thread": "t-9"}]}
+        out, found, _ = S.judge(ask, r, DAY)
+        self.assertEqual([d["question"] for d in out["decisions"]], ["Send the reminder?"])
+        self.assertEqual(rules_hit(found), [3])
+
     def test_rule_4_only_free_times_are_offered(self):
         busy = [["2026-01-14T09:30", "2026-01-14T10:30"]]
         ask = {"decisions": [{"id": "pick-a-call-time", "question": "Offer?", "offers": ["2026-01-14T10:00", "2026-01-15T12:30"]}]}

@@ -1,0 +1,2 @@
+description = "Set up your AI chief of staff by answering a few plain questions"
+prompt = """Run the setup interview in AGENTS.md, section "The setup interview", from its first step. Ask one question at a time."""
