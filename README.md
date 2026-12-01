@@ -10,47 +10,18 @@ with one job each, an Auditor that checks the work, and one page where you decid
 This is the skeleton, with every personal detail taken out. It runs as it is on sample files (no AI, no accounts),
 so you can see the whole flow first and then put your own readers and your own agent behind it.
 
-## The picture
+## Start here
 
-```mermaid
-flowchart TB
-  learns["<b>What it learns</b><br/>each correction you make becomes<br/>a rule and a test, for every agent"]
-  reads["<b>Scripts read first, no AI</b><br/>mail, calendars, bills, drafts"]
-  job(["<b>A job comes in</b><br/>Get my week ready"])
-  chief["<b>Chief of staff</b><br/>splits the job: one task for each lead.<br/>The five leads work at once."]
-  subgraph L[" "]
-    keeper["<b>Keeper</b><br/>money and contracts"]
-    scout["<b>Scout</b><br/>does the research"]
-    voice["<b>Voice</b><br/>drafts my messages,<br/>never sends"]
-    navigator["<b>Navigator</b><br/>sets priorities"]
-    builder["<b>Builder</b><br/>builds and tests"]
-  end
-  playbooks["<b>Shared playbooks</b><br/>one voice, one look,<br/>one way to prep, one way to check"]
-  plan["<b>Chief of staff, second pass</b><br/>reads the 5 reports against your goals,<br/>makes the plan, picks the top 3"]
-  auditor["<b>Auditor</b><br/>checks the work: 9 script rules, no AI,<br/>then a short AI look at the 3 decisions and the drafts"]
-  ledger[("<b>One list</b><br/>every open item,<br/>one script writes it")]
-  you(["<b>You decide</b><br/>one page: Yes or Not now"])
-  hourly["<b>Every hour, a script</b><br/>carries out what you said Yes to,<br/>turns each invite into a hold"]
+If you are new, start with the [getting-started guide](GETTING-STARTED.md). It shows what the demo prints and the page
+it builds before you run anything, then takes you from the demo to your own setup in one afternoon.
 
-  job --> chief
-  reads --> chief
-  learns -. "better plans" .-> chief
-  chief --> builder & navigator & voice & scout & keeper --> plan
-  playbooks -.- L
-  plan --> auditor --> you
-  auditor -- "the one writer" --> ledger
-  you -- "your Yes" --> hourly
+Or run it now (Python 3.9 or newer, nothing to install), then open `out-demo/2026-01-12/page.html`:
+
+```
+python3 scripts/run_morning.py --demo
 ```
 
-The demo runs the job in the picture:
-
-1. A job comes in: "Get my week ready".
-2. The chief of staff splits it: one task for each lead.
-3. The five leads work at once. Navigator sets the priorities, Scout researches each meeting, Voice sets up the calls,
-   Builder builds the prep pages, Keeper checks the bills due.
-4. The chief of staff reads the five reports against your goals, makes the plan and picks the top 3.
-5. The Auditor checks the work.
-6. You say Yes or Not now, and the week is ready.
+## How it works
 
 Four ideas hold it together:
 
@@ -58,32 +29,6 @@ Four ideas hold it together:
 2. **Script first, AI for judgment.** Reading mail, comparing dates, writing the list and testing the page are plain code. AI is kept for reading, planning and drafting.
 3. **One list, one writer.** Every open item lives in one file. Agents propose changes; one script writes them.
 4. **Every correction becomes a rule and a test.** You say it once. It lands in the rules file, each agent gets its slice, and where code can check it, code does.
-
-## Start in an afternoon
-
-You need Python 3.9 or newer. Nothing to install.
-
-1. **See it run (5 minutes).**
-   ```
-   python3 scripts/run_morning.py --demo
-   python3 -m unittest discover tests
-   ```
-   The demo runs the job "Get my week ready" on the files in `examples/` and writes `out-demo/2026-01-12/page.html`. Open it.
-   Read what the Auditor's script rules caught in the sample: an answered item asked again, a wrong weekday, a second row
-   for the same matter, a call time that was not free.
-2. **Write your goals (20 minutes).** Edit `examples/goals.md` into your own: five goals at most, one measure each.
-3. **Start your list (20 minutes).** `python3 scripts/ledger.py add "..." --owner you --needs "the one step" --due 2026-01-16`. Then `python3 scripts/ledger.py brief`.
-4. **Write your rules (30 minutes).** Edit `rules/RULES.md`. Keep the Safety section. Run `python3 rules/slice_rules.py` to see each agent's slice.
-5. **Start with one lead (45 minutes).** `agents/lead.md` works as it is for all five: the run gives each lead its name,
-   its one job and its task. Copy it to `agents/voice.md` only when Voice needs more: its sources, two examples you approved,
-   the playbook it reads. Start with Voice alone: add `--leads voice` to the run.
-6. **Plug in your reader and your agent (45 minutes).** Have your own script write `out/DAY/reads.json` (mail, calendar, whatever you follow).
-   Set `AGENT_CMD` to any agent command that reads a prompt on standard input and prints JSON, then run
-   `python3 scripts/run_morning.py --job "Get my week ready" --leads voice`.
-7. **Schedule it.** One run each morning. Later, a second one each hour that only does two things: carry out what you approved, and turn invites into holds.
-
-Give it a week of mornings before you add the other four leads. Each time it gets something wrong, do not fix the output:
-add the rule, and if code can check it, add the check and its test.
 
 ## What is in the box
 
@@ -96,13 +41,11 @@ add the rule, and if code can check it, add the check and its test.
 | `scripts/selfcheck.py` | The self-check pattern: the run looks for its own faults. Each one ends as a fix, a row or one plain line. |
 | `rules/RULES.md` | The rules-file skeleton: one file, each line tagged with the agents it applies to. |
 | `rules/slice_rules.py` | Hands each agent only its slice. An untagged rule goes to every agent until someone sorts it. |
-| `agents/chief.md` | The chief of staff template: split the job across the leads, then the plan, the top 3 and proposed changes to the list. |
-| `agents/lead.md` | One lead template for all five: what it is given, its one job, the JSON it returns, its limits. |
-| `agents/auditor.md` | The Auditor's short AI look: it holds a decision that is not right, and never rewrites. |
+| `agents/` | The prompt templates: the chief of staff, one lead template for all five leads, the Auditor. See the table below. |
 | `playbooks/` | How a shared skill is written, a template, and three starters: one voice, one look, one way to prep a call. |
 | `examples/` | Sample goals, reads, the chief's split, five lead reports for the week job, a chief proposal with planted mistakes, the Auditor's look, a starting list. |
 | `tests/` | 42 tests. Every script rule has at least one. |
-| `docs/` | The picture at the top, as a GIF and as a still. |
+| `docs/` | The picture at the top, as a GIF and as a still, and the page the demo builds. |
 
 ## The seven agents and where each starts
 
